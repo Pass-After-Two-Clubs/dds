@@ -149,3 +149,9 @@ use_repo(pip, "dds_pypi")
 
 register_toolchains("@llvm_toolchain//:all")
 register_toolchains("@emsdk//:all")
+
+# Opt-in Android toolchain for cross-compiling the existing C ABI library.
+bazel_dep(name = "rules_android_ndk", version = "0.1.5")
+android_ndk = use_extension("@rules_android_ndk//:extension.bzl", "android_ndk_repository_extension")
+android_ndk.configure(api_level = 23)
+use_repo(android_ndk, "androidndk")

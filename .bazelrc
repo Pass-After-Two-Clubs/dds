@@ -22,14 +22,14 @@ common --lockfile_mode=error
 # bazel-contrib/rules_python#2945.
 build --incompatible_default_to_explicit_init_py
 
-# We build nothing for Android, but rules_jvm_external (the //jni Maven jar)
+# DDS uses the Android NDK for cross-compilation. rules_jvm_external (the //jni Maven jar)
 # depends on rules_android, whose android_sdk_repository extension probes
 # $ANDROID_HOME while analyzing *any* target. When ANDROID_HOME is exported but
 # the SDK has no platform APIs installed — as on GitHub's ubuntu runners after
 # the free-disk-space step removes the SDK — that extension hard-fails and takes
 # down unrelated builds (e.g. //wasm, //web). Pinning the var to empty makes the
 # extension emit its empty stub repo instead, which is the path non-Android
-# builds are meant to take.
+# builds are meant to take. The NDK uses ANDROID_NDK_HOME independently.
 common --repo_env=ANDROID_HOME=
 
 # Java toolchain for the FFM bindings (//jni:*). JDK 25 is the hermetic remote
@@ -166,3 +166,7 @@ build:msan --strip=never
 build:msan --features=dbg
 build:msan --compilation_mode=dbg
 test:msan --test_timeout=300,600,900,3600
+
+# Select explicitly so host and WebAssembly builds need no local NDK.
+build:android --extra_toolchains=@androidndk//:all
+build:android --linkopt=-Wl,-z,max-page-size=16384
