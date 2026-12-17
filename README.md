@@ -50,6 +50,7 @@ Martin Nygren, May 2026
 [Migrating to the modern API](docs/api_migration.md)
 
 [WebAssembly build](docs/wasm_build.md)
+[Embedding in Flutter for Android and web](docs/flutter_embedding.md)
 
 [Notes about the build system](docs/BUILD_SYSTEM.md)
 
