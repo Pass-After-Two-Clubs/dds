@@ -67,6 +67,7 @@ jobs:
           mkdir -p dist/web dist/android/arm64-v8a
           bin="$(bazelisk info bazel-bin)/web"
           cp "$bin"/dds_web_wasm.{js,wasm} dist/web/
+          chmod u+w dist/web/dds_web_wasm.js
           python3 web/patch_web_wasm.py dist/web/dds_web_wasm.js
           node web/tests/dds_web_wasm_node.mjs dist/web/dds_web_wasm.js dist/web/dds_web_wasm.wasm
 
@@ -89,7 +90,7 @@ jobs:
           PACKAGE_TAG: ${{ steps.package.outputs.tag }}
         run: |
           commit="$(git rev-parse HEAD)"
-          cp LICENSE dist/LICENSE
+          cat LICENSE packaging/flutter/LICENSE.web > dist/LICENSE
           cd dist
           python3 - "$commit" <<'PY'
           import hashlib
