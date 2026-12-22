@@ -15,7 +15,7 @@ WASM_WEB_LINKOPTS = WASM_LINKOPTS + [
     # The Module properties createDdsModule() is called with (dds_web_solve.js,
     # tests/dds_web_wasm_node.mjs). Emscripten >= 6.0.2 dropped wasmBinary from
     # the default list: debug builds abort and release builds ignore the bytes.
-    "-sINCOMING_MODULE_JS_API=['wasmBinary']",
+    "-sINCOMING_MODULE_JS_API=['wasmBinary','mainScriptUrlOrBlob']",
 ]
 
 cc_binary(
