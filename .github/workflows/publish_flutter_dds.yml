@@ -57,24 +57,16 @@ jobs:
             exit 1
           fi
 
-      - uses: ./.github/actions/setup-bazelisk
+      - uses: android-actions/setup-android@v3
         if: steps.package.outputs.exists != 'true'
-
-      - name: Build and verify WebAssembly
-        if: steps.package.outputs.exists != 'true'
-        run: |
-          bazelisk test //web:dds_web_wasm_test //web:dds_web_wasm_system_test
-          mkdir -p dist/web dist/android/arm64-v8a
-          bin="$(bazelisk info bazel-bin)/web"
-          cp "$bin"/dds_web_wasm.{js,wasm} dist/web/
-          chmod u+w dist/web/dds_web_wasm.js
-          python3 web/patch_web_wasm.py dist/web/dds_web_wasm.js
-          node web/tests/dds_web_wasm_node.mjs dist/web/dds_web_wasm.js dist/web/dds_web_wasm.wasm
+        with:
+          packages: platform-tools
 
       - name: Build and verify Android ARM64
         if: steps.package.outputs.exists != 'true'
         run: |
           sdkmanager "ndk;$NDK_VERSION"
+          mkdir -p dist/android/arm64-v8a
           export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/$NDK_VERSION"
           bash packaging/flutter/build_android.sh dist/android/arm64-v8a/libdds.so
           readelf -h dist/android/arm64-v8a/libdds.so | grep -q AArch64
@@ -83,6 +75,20 @@ jobs:
           g++ -std=c++20 -O2 -shared -fPIC -pthread -DDDS_WEB_WASM_NO_MAIN \
             -Ilibrary/src "${sources[@]}" web/dds_web_wasm.cpp -o "$RUNNER_TEMP/libdds.so"
           python3 packaging/flutter/check_native.py "$RUNNER_TEMP/libdds.so"
+
+      - uses: ./.github/actions/setup-bazelisk
+        if: steps.package.outputs.exists != 'true'
+
+      - name: Build and verify WebAssembly
+        if: steps.package.outputs.exists != 'true'
+        run: |
+          bazelisk test //web:dds_web_wasm_test //web:dds_web_wasm_system_test
+          mkdir -p dist/web
+          bin="$(bazelisk info bazel-bin)/web"
+          cp "$bin"/dds_web_wasm.{js,wasm} dist/web/
+          chmod u+w dist/web/dds_web_wasm.js
+          python3 web/patch_web_wasm.py dist/web/dds_web_wasm.js
+          node web/tests/dds_web_wasm_node.mjs dist/web/dds_web_wasm.js dist/web/dds_web_wasm.wasm
 
       - name: Publish OCI artifact
         if: steps.package.outputs.exists != 'true'
