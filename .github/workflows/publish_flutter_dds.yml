@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       source_commit:
-        description: Commit SHA from this fork containing the Flutter packaging recipe
+        description: Commit SHA from this repository containing the Flutter packaging recipe
         required: true
         type: string
 
